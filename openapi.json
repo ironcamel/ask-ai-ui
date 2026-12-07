@@ -1441,6 +1441,11 @@
             "type": "string",
             "title": "Token Type",
             "default": "bearer"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin",
+            "default": false
           }
         },
         "type": "object",
@@ -1456,6 +1461,7 @@
             "type": "string",
             "maxLength": 50,
             "minLength": 1,
+            "pattern": "^[A-Za-z0-9_]+$",
             "title": "Username"
           },
           "email": {
@@ -1502,6 +1508,10 @@
             "type": "string",
             "format": "email",
             "title": "Email"
+          },
+          "is_admin": {
+            "type": "boolean",
+            "title": "Is Admin"
           }
         },
         "type": "object",
@@ -1510,7 +1520,8 @@
           "username",
           "created_at",
           "modified_at",
-          "email"
+          "email",
+          "is_admin"
         ],
         "title": "UserPrivate",
         "description": "A user as they see themselves."
@@ -1553,7 +1564,8 @@
               {
                 "type": "string",
                 "maxLength": 50,
-                "minLength": 1
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_]+$"
               },
               {
                 "type": "null"

@@ -10,6 +10,7 @@ export type User = {
 // The signed-in user, from sign-up and /users/me.
 export type Me = User & {
   email: string;
+  is_admin: boolean;
 };
 
 // The longest post or comment the API accepts. The assistants' answers can be
@@ -35,4 +36,9 @@ export type Comment = {
 export type Author = {
   id: number;
   username: string;
+};
+
+// The signed-in user. Admins may change or delete anyone's posts and comments.
+export type CurrentUser = Author & {
+  isAdmin: boolean;
 };
