@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import * as api from "./api";
-import type { Author } from "./types";
+import type { CurrentUser } from "./types";
 
 export const ACCESS_COOKIE = "ask_ai_token";
 export const REFRESH_COOKIE = "ask_ai_refresh_token";
@@ -120,14 +120,14 @@ export function refreshTokens(refreshToken: string): Promise<api.Tokens> {
 
 // The signed-in user, or null when there's no token or it has expired.
 // Cached per request so the header and the page share one lookup.
-export const getCurrentUser = cache(async (): Promise<Author | null> => {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = await getToken();
   if (!token) {
     return null;
   }
   try {
-    const { id, username } = await api.getMe(token);
-    return { id, username };
+    const { id, username, is_admin } = await api.getMe(token);
+    return { id, username, isAdmin: is_admin };
   } catch (error) {
     if (error instanceof api.ApiError && error.status === 401) {
       return null;

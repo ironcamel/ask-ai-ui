@@ -1,5 +1,5 @@
 import type { PostView } from "@/lib/threads";
-import type { Author } from "@/lib/types";
+import type { CurrentUser } from "@/lib/types";
 import { AutoRefresh } from "./pending-reply";
 import { PostCard } from "./post-card";
 
@@ -10,7 +10,7 @@ export function ThreadList({
   full = false,
 }: {
   posts: PostView[];
-  currentUser: Author | null;
+  currentUser: CurrentUser | null;
   full?: boolean;
 }) {
   return (

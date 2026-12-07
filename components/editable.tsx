@@ -5,7 +5,8 @@ import type { ActionResult } from "@/app/actions";
 import { Composer } from "./composer";
 
 /**
- * A post or comment body that its author can edit in place or delete.
+ * A post or comment body that its author, or an admin, can edit in place or
+ * delete.
  * The rendered body comes from the server as `children`.
  */
 export function Editable({
@@ -59,7 +60,7 @@ export function Editable({
           <Composer
             action={update}
             initialBody={body}
-            placeholder={`Edit your ${kind}`}
+            placeholder={`Edit this ${kind}`}
             submitLabel="Save"
             autoFocus
             onCancel={() => setEditing(false)}

@@ -8,7 +8,7 @@ import {
 } from "@/app/actions";
 import { isAssistant } from "@/lib/assistants";
 import type { CommentView, PostView } from "@/lib/threads";
-import type { Author } from "@/lib/types";
+import type { Author, CurrentUser } from "@/lib/types";
 import { Avatar } from "./avatar";
 import { MarkdownBody, PlainBody } from "./body";
 import { Clamp } from "./clamp";
@@ -19,6 +19,11 @@ import { TimeAgo } from "./time-ago";
 
 // How many of the latest comments a post shows in the feed.
 const FEED_COMMENTS = 2;
+
+// Authors can change their own posts and comments; admins can change anyone's.
+function canChange(currentUser: CurrentUser | null, author: Author): boolean {
+  return !!currentUser && (currentUser.isAdmin || currentUser.id === author.id);
+}
 
 function AuthorLine({
   author,
@@ -59,7 +64,7 @@ function CommentItem({
   clamp,
 }: {
   comment: CommentView;
-  currentUser: Author | null;
+  currentUser: CurrentUser | null;
   clamp: boolean;
 }) {
   const fromAssistant = isAssistant(comment.author.username);
@@ -83,7 +88,7 @@ function CommentItem({
         <Editable
           kind="comment"
           body={comment.body}
-          canEdit={currentUser?.id === comment.author.id}
+          canEdit={canChange(currentUser, comment.author)}
           update={updateComment.bind(null, comment.id)}
           remove={deleteComment.bind(null, comment.id)}
           header={<AuthorLine author={comment.author} createdAt={comment.createdAt} />}
@@ -101,7 +106,7 @@ export function PostCard({
   full = false,
 }: {
   post: PostView;
-  currentUser: Author | null;
+  currentUser: CurrentUser | null;
   // On its own page a post shows every comment, unabridged.
   full?: boolean;
 }) {
@@ -117,7 +122,7 @@ export function PostCard({
           <Editable
             kind="post"
             body={post.body}
-            canEdit={currentUser?.id === post.author.id}
+            canEdit={canChange(currentUser, post.author)}
             update={updatePost.bind(null, post.id)}
             remove={deletePost.bind(null, post.id, full ? "/" : undefined)}
             header={
