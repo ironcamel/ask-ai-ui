@@ -7,6 +7,7 @@ import {
   updatePost,
 } from "@/app/actions";
 import { isAssistant } from "@/lib/assistants";
+import { canChange } from "@/lib/permissions";
 import type { CommentView, PostView } from "@/lib/threads";
 import type { Author, CurrentUser } from "@/lib/types";
 import { Avatar } from "./avatar";
@@ -19,11 +20,6 @@ import { TimeAgo } from "./time-ago";
 
 // How many of the latest comments a post shows in the feed.
 const FEED_COMMENTS = 2;
-
-// Authors can change their own posts and comments; admins can change anyone's.
-function canChange(currentUser: CurrentUser | null, author: Author): boolean {
-  return !!currentUser && (currentUser.isAdmin || currentUser.id === author.id);
-}
 
 function AuthorLine({
   author,
