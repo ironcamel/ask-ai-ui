@@ -80,11 +80,14 @@ if aws ecr describe-images --repository-name "$ECR_REPO" \
 else
     log "Building the image"
     aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
-    # Build from a copy of HEAD so the image holds exactly the committed files.
+    # Build from a copy of HEAD so the image holds only committed files.
     # (Piping `git archive` into `docker build -` would skip .dockerignore.)
     build_dir="$(mktemp -d)"
     trap 'rm -rf "$build_dir"' EXIT
     git archive --format=tar HEAD | tar -x -C "$build_dir"
+    # Served at /version.txt, to show which commit is live.
+    mkdir -p "$build_dir/public"
+    git rev-parse HEAD >"$build_dir/public/version.txt"
     docker build --platform linux/amd64 --tag "$IMAGE" "$build_dir"
     docker push "$IMAGE"
 fi

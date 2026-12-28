@@ -19,7 +19,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-# public/ is empty and untracked, so it may not exist in a fresh checkout.
+# public/ is untracked: scripts/deploy.sh adds version.txt to it, but it may not
+# exist when building from a fresh checkout.
 RUN mkdir -p public && yarn build
 
 FROM node:${NODE_VERSION}-alpine AS runner
