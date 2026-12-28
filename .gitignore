@@ -20,6 +20,9 @@
 # production
 /build
 
+# written by scripts/deploy.sh into the image
+/public/version.txt
+
 # misc
 .DS_Store
 *.pem
