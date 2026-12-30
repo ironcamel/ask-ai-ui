@@ -4,12 +4,18 @@
 #   1. Builds the image from the committed files (not the working tree) and
 #      pushes it to ECR, tagged with the commit hash.
 #   2. Updates the service to run that image, which creates a new service
-#      revision and starts a rolling deploy.
+#      revision and starts a canary deploy.
 #   3. Waits for the deploy to finish.
 #
 # Run it from anywhere in the repo, with AWS credentials in the environment:
 #
 #   scripts/deploy.sh
+#
+# Express Mode services always use canary deploys: ECS starts the new version
+# beside the old one, sends it a small share of the traffic for a while, then
+# sends it the rest, and stops the old version after a final wait. The share and
+# both waits are set on the service, not here; see "Deployment configuration" on
+# its Deployments tab in the ECS console.
 #
 # Every setting below can be overridden with an environment variable, so CI can
 # run the same script. It never prompts, and running it twice for the same
@@ -93,17 +99,18 @@ else
 fi
 
 # 2. Update the service. The container settings, such as environment variables,
-# carry over unchanged; only the image is new. ECS starts new tasks before
-# stopping old ones.
+# carry over unchanged; only the image is new. Both versions serve traffic until
+# the canary deploy has moved all of it to the new one.
 log "Updating the service"
 revision="$(aws ecs update-express-gateway-service --service-arn "$SERVICE_ARN" \
     --primary-container "$(jq --arg image "$IMAGE" '.image = $image' <<<"$container")" \
     --query service.targetConfiguration.serviceRevisionArn --output text)"
 echo "$revision"
 
-# 3. Wait for the deployment of this revision. It succeeds once the new tasks
-# pass the load balancer's health check, and the circuit breaker rolls it back
-# if they keep failing.
+# 3. Wait for the deployment of this revision. It succeeds once the new version
+# has taken all the traffic and the old one has been stopped. ECS is set to roll
+# it back if the new tasks keep failing (the circuit breaker) or too many
+# requests fail (the service's RollbackAlarm in CloudWatch).
 log "Waiting for the deploy (this takes several minutes)"
 for _ in $(seq 1 80); do
     deploy_status="$(aws ecs list-service-deployments --cluster "$ECS_CLUSTER" \
